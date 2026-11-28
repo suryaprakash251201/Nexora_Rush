@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { levelFromXp, xpProgress, carTopSpeedKmh, getCar, positionPoints } from '../src';
+import {
+  levelFromXp,
+  xpProgress,
+  carTopSpeedKmh,
+  getCar,
+  positionPoints,
+  getTrack,
+  TRACKS,
+  ACHIEVEMENTS,
+} from '../src';
 
 describe('shared game data', () => {
   it('has 9 cars across 3 classes', () => {
@@ -11,6 +20,27 @@ describe('shared game data', () => {
     const hawk = getCar('street-hawk')!;
     const titan = getCar('titan-z')!;
     expect(carTopSpeedKmh(titan)).toBeGreaterThan(carTopSpeedKmh(hawk));
+  });
+});
+
+describe('tracks & circuits', () => {
+  it('has 10 circuits with positive lap length and anti-cheat floors', () => {
+    expect(TRACKS).toHaveLength(10);
+    for (const track of TRACKS) {
+      expect(track.lengthKm).toBeGreaterThan(0);
+      expect(track.minLapSeconds).toBeGreaterThan(0);
+      expect(getTrack(track.id)).toBeDefined();
+    }
+  });
+});
+
+describe('achievements', () => {
+  it('contains unique achievement IDs with positive xp reward', () => {
+    const ids = new Set(ACHIEVEMENTS.map((a) => a.id));
+    expect(ids.size).toBe(ACHIEVEMENTS.length);
+    for (const a of ACHIEVEMENTS) {
+      expect(a.xp).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -36,3 +66,4 @@ describe('scoring table', () => {
     expect(positionPoints(1, 8)).toBeGreaterThan(positionPoints(8, 8));
   });
 });
+
